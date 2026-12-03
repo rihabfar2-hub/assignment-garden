@@ -2,11 +2,12 @@
 
 Database access is kept separate from Flask routes and game rules (DRY/orthogonality).
 """
+import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-DB_PATH = Path(__file__).with_name("quest.db")
+DB_PATH = Path(os.environ.get("DATABASE_PATH", Path(__file__).with_name("quest.db")))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS assignments (
     id INTEGER PRIMARY KEY,

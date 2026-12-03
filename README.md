@@ -37,6 +37,31 @@ Open http://127.0.0.1:5000 in your browser. The SQLite database (`quest.db`) is 
 
 For deployment, set a strong `SECRET_KEY` environment variable and run behind a production WSGI server. Do not enable Flask debug mode on a public server.
 
+## Deploy with Docker on EC2
+
+Build the image on the EC2 instance (with Docker installed) from the project directory:
+
+```bash
+docker build -t assignment-garden .
+```
+
+Create a secret-key file once and keep it private; reuse it when replacing the container:
+
+```bash
+umask 077
+printf 'SECRET_KEY=%s\n' "$(openssl rand -hex 32)" > .env
+docker volume create assignment-garden-data
+docker run -d \
+  --name assignment-garden \
+  --restart unless-stopped \
+  -p 8000:8000 \
+  --env-file .env \
+  -v assignment-garden-data:/data \
+  assignment-garden
+```
+
+Allow inbound TCP port 8000 in the EC2 security group, then visit `http://<EC2-PUBLIC-IP>:8000`. The app runs under Gunicorn as a non-root user. Its SQLite database is stored at `/data/quest.db`; the named volume preserves it when the container is replaced. Keep both `.env` and the Docker volume when replacing the container. For a public production deployment, put the container behind HTTPS using a reverse proxy or load balancer.
+
 ## Run tests
 
 ```bash
